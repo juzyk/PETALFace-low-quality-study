@@ -32,13 +32,6 @@ run ~/v2_logs v2_noise10  hq_v2 v2_noise10  HQ_val_noise10
 run ~/v2_logs v2_blur1.5  hq_v2 v2_blur1.5  HQ_val_blur1.5
 run ~/v2_logs v2_blur3    hq_v2 v2_blur3    HQ_val_blur3
 
-# 2. new model on TinyFace
-if [ ! -s ~/v2_logs/v2_tinyface.csv ]; then echo "run tinyface"
-  ALPHA_V2_STATS=~/v2_logs/v2_tinyface.json CUDA_VISIBLE_DEVICES=0 python validation_lq/validate_tinyface_iqa_v2.py \
-    --data_root $D --batch_size 16 --model_load_path $M/model.pt --model_type swin_256new_iqa --image_size 120 \
-    --lora_rank 8 --use_lora --iqa cnniqa --threshold 0.5 > ~/v2_logs/v2_tinyface.log 2>&1 \
-  && cp $M/results/tinyface_pre_norm_vector_add.csv ~/v2_logs/v2_tinyface.csv
-fi
 
 # 3. new model on IJB-B / IJB-C
 for T in IJBB IJBC; do

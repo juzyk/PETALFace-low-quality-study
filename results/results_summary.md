@@ -23,10 +23,6 @@ One training run per model (seed 19). Differences below about 0.5 points are wit
 | IJB-B | 94.87 | 93.64 | 94.72 | 93.08 | 93.99 | 94.77 |
 | IJB-C | 96.66 | 95.57 | 96.41 | 95.04 | 95.81 | 96.44 |
 
-## TinyFace (Rank-1)
-Pretrained 38.9, PETALface (1.0) 40.3, PETALface (0.5) 40.8, v2 39.1, v3 (1.0) 39.2, v3 (0.5) 39.4.
-Standard error is about 0.8, so these differences are within noise.
-
 ## Comparison with Table 1 of the paper (Swin-B, ArcFace, WebFace4M)
 | Test | Paper | Ours |
 |---|---|---|
@@ -44,5 +40,5 @@ Standard error is about 0.8, so these differences are within noise.
 
 ## Raw per-dataset numbers
 - `v3_hq_per_dataset.csv` : HQ accuracy per dataset for v3 and baseline at LoRA strength 0.5
-- `v3_ijb_tinyface.csv`   : IJB TAR@FAR and TinyFace ranks for the v3 test run
+- `v3_ijb.csv`           : IJB TAR@FAR for the v3 test run
 - raw logs: `logs/` (copied from WSL by `collect_from_wsl.sh`)

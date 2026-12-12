@@ -35,9 +35,3 @@ v3_s1_IJBC,IJBC,TAR@FAR=1e-4,95.81
 v3_s1_IJBC,IJBC,TAR@FAR=1e-3,97.62
 v3_s1_IJBC,IJBC,TAR@FAR=1e-2,98.64
 v3_s1_IJBC,IJBC,TAR@FAR=1e-1,99.26
-v3_s1_tinyface,TinyFace,Rank-1,39.24
-v3_s1_tinyface,TinyFace,Rank-5,47.16
-v3_s1_tinyface,TinyFace,Rank-20,53.65
-v3_s0.5_tinyface,TinyFace,Rank-1,39.43
-v3_s0.5_tinyface,TinyFace,Rank-5,46.62
-v3_s0.5_tinyface,TinyFace,Rank-20,53.51

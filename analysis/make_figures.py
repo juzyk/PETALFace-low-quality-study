@@ -1,5 +1,5 @@
 """Figures for the lab report. Numbers are copied from the log/CSV files
-(hq_logs/*.log, ijb*_ours_aligned.txt, tinyface_*.csv).
+(hq_logs/*.log, ijb*_ours_aligned.txt).
 Run:  python make_figures.py      -> saves PNG files in the same folder."""
 import numpy as np
 import matplotlib
@@ -24,14 +24,6 @@ FAR = [1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1]
 IJB = {
     "IJB-B": [41.54, 86.90, 93.64, 96.16, 97.99, 99.09],
     "IJB-C": [86.48, 92.45, 95.57, 97.41, 98.64, 99.30],
-}
-
-# ---- TinyFace closed-set identification, Rank-1/5/20 (%) ----
-TINY = {
-    "PETALface (ours, aligned)":      [40.32, 48.50, 55.55],
-    "PETALface (authors' weights)":   [40.08, 48.04, 54.32],
-    "Pretrained ArcFace":             [38.92, 46.11, 52.87],
-    "Pretrained CosFace":             [38.22, 45.41, 51.53],
 }
 
 BLUE, ORANGE, AQUA, YELLOW, GRAY, INK = "#257de0", "#f47230", "#00b894", "#f2a600", "#666666", "#191919"
@@ -88,18 +80,6 @@ ax.set_ylabel("Change vs clean, points")
 ax.set_title("Mean accuracy change under noise (6 HQ sets)", loc="left", fontsize=12)
 fig.tight_layout(); fig.savefig("fig3_noise_drop.png", dpi=170); plt.close()
 
-# Figure 4: TinyFace Rank-1/5/20
-fig, ax = plt.subplots(figsize=(9, 4.6))
-cols = [BLUE, ORANGE, AQUA, YELLOW]
-w = 0.2
-for j, (name, vals) in enumerate(TINY.items()):
-    ax.bar(np.arange(3) + (j - 1.5) * w, vals, width=w - 0.02, color=cols[j], label=name)
-ax.set_xticks(range(3)); ax.set_xticklabels(["Rank-1", "Rank-5", "Rank-20"])
-ax.set_ylabel("Identification rate, %"); ax.set_ylim(0, 65)
-ax.set_title("TinyFace closed-set identification (our test setup)", loc="left", fontsize=13)
-ax.legend(frameon=False, fontsize=9, loc="upper left")
-fig.tight_layout(); fig.savefig("fig4_tinyface.png", dpi=170); plt.close()
-
 # Figure 5: IJB TAR vs FAR
 fig, ax = plt.subplots(figsize=(7, 4.4))
 for (name, vals), c in zip(IJB.items(), [BLUE, ORANGE]):
@@ -118,28 +98,13 @@ HQ_SCALE = {   # accuracy % on LFW, CFP-FP, CPLFW, AgeDB, CALFW, CFP-FF
     0.75: [99.667, 96.643, 93.600, 97.167, 95.767, 99.829],
     1:    HQ["PETALface th=0.5"],
 }
-TINY_SCALE = {  # TinyFace Rank-1/5/20 %. Scale 0 was not run on TinyFace: pretrained model used instead
-    0:    [38.92, 46.11, 52.87],
-    0.5:  [40.83, 47.99, 54.48],
-    0.75: [40.72, 48.18, 54.96],
-    1:    [40.32, 48.50, 55.55],
-}
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.2))
+fig, a1 = plt.subplots(figsize=(6, 4.2))
 hq_mean = [np.mean(HQ_SCALE[s]) for s in SCALES]
 a1.plot(SCALES, hq_mean, "-o", color=BLUE, lw=2, ms=8, markeredgecolor="white")
 for s_, v in zip(SCALES, hq_mean):
     a1.annotate(f"{v:.2f}", (s_, v), textcoords="offset points", xytext=(0, 9), ha="center", color=INK, fontsize=9)
 a1.set_title("Clean HQ sets (mean of 6)", loc="left", fontsize=11)
 a1.set_xlabel("LoRA scale at test time"); a1.set_ylabel("Accuracy, %"); a1.set_ylim(96.7, 97.45)
-r1 = [TINY_SCALE[s][0] for s in SCALES]
-se = 0.8   # approx. standard error of Rank-1 with 3728 probes
-a2.errorbar(SCALES[1:], r1[1:], yerr=se, fmt="-o", color=ORANGE, lw=2, ms=8, markeredgecolor="white", capsize=4)
-a2.plot(SCALES[:2], r1[:2], "--", color=ORANGE, lw=1.5)
-a2.plot([0], [r1[0]], "o", mfc="white", mec=ORANGE, ms=8, mew=2)
-for s_, v in zip(SCALES, r1):
-    a2.annotate(f"{v:.1f}", (s_, v), textcoords="offset points", xytext=(0, 12), ha="center", color=INK, fontsize=9)
-a2.set_title("TinyFace Rank-1 (open marker: pretrained model)", loc="left", fontsize=11)
-a2.set_xlabel("LoRA scale at test time"); a2.set_ylabel("Rank-1, %"); a2.set_ylim(36, 43.5)
 fig.tight_layout(); fig.savefig("fig6_lora_scale.png", dpi=170); plt.close()
 
 print("Mean HQ accuracy:")

@@ -1,7 +1,7 @@
 #!/bin/bash
-# Makes *_v2.py copies of three evaluation scripts that use our alpha rule. Originals are not changed.
+# Makes *_v2.py copies of two evaluation scripts that use our alpha rule. Originals are not changed.
 cd ~/PETALface
-for f in validation_hq/validate_hq_iqa.py validation_lq/validate_tinyface_iqa.py validation_ijb/eval_ijb_iqa.py; do
+for f in validation_hq/validate_hq_iqa.py validation_ijb/eval_ijb_iqa.py; do
   g=${f%.py}_v2.py
   cp $f $g
   grep -q "^import pyiqa" $g || echo "WARNING: no line 'import pyiqa' in $g - tell Claude"

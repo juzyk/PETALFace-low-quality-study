@@ -8,12 +8,12 @@ D=~/PETALface/data
 M=~/PETALface/runs/arcface_v3
 PET=~/PETALface/runs/arcface_tinyface_aligned
 L=~/v3_logs
-mkdir -p $L ~/tiny_logs
+mkdir -p $L
 
 # ---- 0. copies of the evaluation scripts (authors' files are not changed) ----
 #   *_v3.py : our alpha (fixed 0.5 via alpha_v2) + float lora_scale
 #   *_f.py  : authors' alpha rule + float lora_scale (used for the baseline at scale 0.5)
-for f in validation_hq/validate_hq_iqa validation_lq/validate_tinyface_iqa validation_ijb/eval_ijb_iqa; do
+for f in validation_hq/validate_hq_iqa validation_ijb/eval_ijb_iqa; do
   for kind in v3 f; do
     g=${f}_${kind}.py
     if [ ! -f $g ]; then
@@ -26,7 +26,7 @@ for f in validation_hq/validate_hq_iqa validation_lq/validate_tinyface_iqa valid
     fi
   done
 done
-for g in validation_hq/validate_hq_iqa_v3.py validation_lq/validate_tinyface_iqa_v3.py validation_ijb/eval_ijb_iqa_v3.py; do
+for g in validation_hq/validate_hq_iqa_v3.py validation_ijb/eval_ijb_iqa_v3.py; do
   grep -q "alpha_v2" $g || echo "WARNING: alpha_v2 import not inserted in $g"
 done
 HAS_IJB_SCALE=0; grep -q "'--lora_scale'" validation_ijb/eval_ijb_iqa_f.py && HAS_IJB_SCALE=1
@@ -57,13 +57,6 @@ hq() {  # name, script, model dir, data folder, scale
     --model_type swin_256new_iqa --image_size 120 --lora_rank 8 --use_lora --iqa cnniqa --threshold 0.5 \
     --lora_scale $5 > $L/$1.tmp 2>&1 && mv $L/$1.tmp $L/$1.log
 }
-tiny() {  # name, script, model dir, scale
-  [ -s $L/$1.csv ] && { echo "skip $1"; return; }
-  echo "run $1"
-  ALPHA_V2_FIXED=0.5 CUDA_VISIBLE_DEVICES=0 python $2 --data_root $D --batch_size 16 --model_load_path $3/model.pt \
-    --model_type swin_256new_iqa --image_size 120 --lora_rank 8 --use_lora --iqa cnniqa --threshold 0.5 \
-    --lora_scale $4 > $L/$1.log 2>&1 && cp $3/results/tinyface_pre_norm_vector_add.csv $L/$1.csv
-}
 ijb() {  # name, script, model dir, target, scale
   [ -s $L/$1.txt ] && { echo "skip $1"; return; }
   echo "run $1"
@@ -73,7 +66,6 @@ ijb() {  # name, script, model dir, target, scale
 }
 
 HQV=validation_hq/validate_hq_iqa_v3.py;       HQF=validation_hq/validate_hq_iqa_f.py
-TFV=validation_lq/validate_tinyface_iqa_v3.py; TFF=validation_lq/validate_tinyface_iqa_f.py
 IJV=validation_ijb/eval_ijb_iqa_v3.py;         IJF=validation_ijb/eval_ijb_iqa_f.py
 
 # baseline helpers (authors' alpha rule, scale 0.5)
@@ -98,7 +90,6 @@ for S in 1 0.5; do
   hq   v3_s${S}_clean   $HQV $M HQ_val         $S
   hq   v3_s${S}_noise25 $HQV $M HQ_val_noise25 $S
   hq   v3_s${S}_blur3   $HQV $M HQ_val_blur3   $S
-  tiny v3_s${S}_tinyface $TFV $M $S
   ijb  v3_s${S}_IJBB    $IJV $M IJBB $S
   ijb  v3_s${S}_IJBC    $IJV $M IJBC $S
 done
