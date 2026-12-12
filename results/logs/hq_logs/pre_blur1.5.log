@@ -1,0 +1,40 @@
+/home/user3/miniconda3/envs/petalface/lib/python3.10/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+/home/user3/miniconda3/envs/petalface/lib/python3.10/site-packages/timm/models/registry.py:4: FutureWarning: Importing from timm.models.registry is deprecated, please import via timm.models
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.models", FutureWarning)
+/home/user3/miniconda3/envs/petalface/lib/python3.10/site-packages/torch/functional.py:504: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at /opt/conda/conda-bld/pytorch_1682343967769/work/aten/src/ATen/native/TensorShape.cpp:3483.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+Model Load Path /home/user3/PETALface/weights/swin_arcface_webface4m/model.pt
+[Warning] Fused window process have not been installed. Please refer to get_started.md for installation.
+Save Path: /home/user3/PETALface/weights/swin_arcface_webface4m/results
+Testing: 2026-12-10 17:25:12,111----------------------------------------------
+Testing: 2026-12-10 17:25:12,117-data_root: /home/user3/PETALface/data/HQ_val_blur1.5
+Testing: 2026-12-10 17:25:12,117-gpu: 0
+Testing: 2026-12-10 17:25:12,117-val_targets: ['lfw', 'cfp_fp', 'cplfw', 'agedb_30', 'calfw', 'cfp_ff']
+Testing: 2026-12-10 17:25:12,117-model_load_path: /home/user3/PETALface/weights/swin_arcface_webface4m/model.pt
+Testing: 2026-12-10 17:25:12,117-model_type: swin_256new
+Testing: 2026-12-10 17:25:12,117-lora_rank: 4
+Testing: 2026-12-10 17:25:12,117-lora_scale: 1
+Testing: 2026-12-10 17:25:12,117-use_lora: False
+Testing: 2026-12-10 17:25:12,117-image_size: 120
+Testing: 2026-12-10 17:25:12,117-batch_size: 512
+Testing: 2026-12-10 17:25:12,117-num_workers: 4
+Testing: 2026-12-10 17:25:12,117-------------------------------
+Testing verification...
+Infer time: 54.41888600000001
+Testing: 2026-12-10 17:26:10,068-[lfw] Accuracy: 0.99783±0.00248
+Testing verification...
+Infer time: 62.87226700000001
+Testing: 2026-12-10 17:27:15,111-[cfp_fp] Accuracy: 0.95914±0.01184
+Testing verification...
+Infer time: 53.886587
+Testing: 2026-12-10 17:28:11,155-[cplfw] Accuracy: 0.93500±0.00966
+Testing verification...
+Infer time: 53.90517199999999
+Testing: 2026-12-10 17:29:07,171-[agedb_30] Accuracy: 0.96767±0.00727
+Testing verification...
+Infer time: 53.88573899999999
+Testing: 2026-12-10 17:30:03,221-[calfw] Accuracy: 0.95750±0.00995
+Testing verification...
+Infer time: 62.890298000000016
+Testing: 2026-12-10 17:31:08,285-[cfp_ff] Accuracy: 0.99743±0.00229

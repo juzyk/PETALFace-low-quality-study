@@ -1,0 +1,44 @@
+/home/user3/miniconda3/envs/petalface/lib/python3.10/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+/home/user3/miniconda3/envs/petalface/lib/python3.10/site-packages/timm/models/registry.py:4: FutureWarning: Importing from timm.models.registry is deprecated, please import via timm.models
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.models", FutureWarning)
+/home/user3/miniconda3/envs/petalface/lib/python3.10/site-packages/torch/functional.py:504: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at /opt/conda/conda-bld/pytorch_1682343967769/work/aten/src/ATen/native/TensorShape.cpp:3483.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+Model Load Path /home/user3/PETALface/runs/arcface_v3/model.pt
+[Warning] Fused window process have not been installed. Please refer to get_started.md for installation.
+Save Path: /home/user3/PETALface/runs/arcface_v3/results
+Testing: 2026-12-11 21:56:04,216----------------------------------------------
+Testing: 2026-12-11 21:56:04,216-data_root: /home/user3/PETALface/data/HQ_val_noise10
+Testing: 2026-12-11 21:56:04,216-gpu: 0
+Testing: 2026-12-11 21:56:04,216-val_targets: ['lfw', 'cfp_fp', 'cplfw', 'agedb_30', 'calfw', 'cfp_ff']
+Testing: 2026-12-11 21:56:04,216-model_load_path: /home/user3/PETALface/runs/arcface_v3/model.pt
+Testing: 2026-12-11 21:56:04,216-model_type: swin_256new_iqa
+Testing: 2026-12-11 21:56:04,216-lora_rank: 8
+Testing: 2026-12-11 21:56:04,216-lora_scale: 0.5
+Testing: 2026-12-11 21:56:04,216-use_lora: True
+Testing: 2026-12-11 21:56:04,216-image_size: 120
+Testing: 2026-12-11 21:56:04,216-batch_size: 512
+Testing: 2026-12-11 21:56:04,216-num_workers: 4
+Testing: 2026-12-11 21:56:04,216-iqa: cnniqa
+Testing: 2026-12-11 21:56:04,216-threshold: 0.5
+Testing: 2026-12-11 21:56:04,216-------------------------------
+2026-12-11 21:56:05,126 INFO: Metric [CNNIQA] is created.
+Loading pretrained model CNNIQA from /home/user3/.cache/torch/hub/checkpoints/CNNIQA_koniq10k-e6f14c91.pth
+Testing verification...
+Infer time: 71.2724
+Testing: 2026-12-11 21:57:18,639-[lfw] Accuracy: 0.99733±0.00271
+Testing verification...
+Infer time: 82.45711700000001
+Testing: 2026-12-11 21:58:43,372-[cfp_fp] Accuracy: 0.96214±0.01090
+Testing verification...
+Infer time: 70.72946599999999
+Testing: 2026-12-11 21:59:56,305-[cplfw] Accuracy: 0.93250±0.01116
+Testing verification...
+Infer time: 70.73220100000002
+Testing: 2026-12-11 22:01:09,181-[agedb_30] Accuracy: 0.96583±0.00901
+Testing verification...
+Infer time: 70.69909200000002
+Testing: 2026-12-11 22:02:22,092-[calfw] Accuracy: 0.95650±0.01112
+Testing verification...
+Infer time: 82.42005899999998
+Testing: 2026-12-11 22:03:46,785-[cfp_ff] Accuracy: 0.99700±0.00174

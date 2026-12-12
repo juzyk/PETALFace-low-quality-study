@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pt
+*.pth
+*.bin
+*.rec
+*.idx
+data/
+weights/
+runs/
+*.aux
+*.fdb_latexmk
+*.fls
+*.out
+*.log.tmp

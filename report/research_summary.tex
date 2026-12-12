@@ -1,0 +1,163 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{Face Recognition under Image Degradation:\\ Research Summary (Weeks 13--14)}
+\author{Kaztayeva Zhuldyz\\ Computer Vision Lab, Suleyman Demirel University}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Face recognition systems work well on clear photos, but their accuracy drops when images have low resolution or noise. This report summarizes our work on this problem. We reviewed the main ideas in the field, and we studied PETALface, a method that adapts a strong pretrained face model to low-resolution images with small LoRA modules and an image quality score. We trained this method with the public code on the aligned TinyFace training data provided by the authors, tested it on high-quality, noisy and low-resolution benchmarks, and compared it with the pretrained model. Our results on the IJB-B and IJB-C benchmarks are close to the values reported by the authors. On high-quality images, our model is about as accurate as the pretrained model. Strong noise lowers its accuracy, and on TinyFace our results are lower than expected. We describe the method, the results and the limits of our work, and we propose next steps.
+\end{abstract}
+
+\section{Introduction}
+Modern face recognition models are trained on large sets of clear face images. In real use, for example with security cameras or images taken from far away, faces are small, blurry or noisy. A model trained on clear images often fails on such data. This gap between training data and real data is the main problem of our research topic.
+
+Training a whole new model for every type of bad image is expensive. A cheaper way is to keep a strong pretrained model and add a small number of new parameters. This is called parameter-efficient transfer learning. In this report we study one such method and ask three questions:
+\begin{enumerate}
+  \item Can we train this method ourselves and get results close to the published ones?
+  \item How much does the image quality score help, and does the result depend on its threshold?
+  \item How stable is the model when the test images contain noise?
+\end{enumerate}
+
+\section{Literature Review}
+\paragraph{Face recognition losses.} Early deep face models used the softmax loss. Later losses add a margin between classes so that features of different people are further apart. CosFace~\cite{cosface} and ArcFace~\cite{arcface} are two common choices, and our experiments use both kinds of pretrained models. 
+
+\paragraph{Backbones.} Convolutional networks were the standard backbone for a long time. Transformers such as the Swin Transformer~\cite{swin} are now also used. The model in this report uses a Swin-B backbone pretrained on WebFace4M.
+
+\paragraph{Low-resolution face recognition.} Low-resolution recognition is hard because the images contain little detail. The TinyFace benchmark~\cite{tinyface} contains very small faces taken in natural conditions, and it is a standard test for this problem. Other work, such as AdaFace~\cite{adaface}, uses image quality inside the loss function so that the model pays more attention to images of better quality.
+
+\paragraph{Parameter-efficient adaptation.} LoRA~\cite{lora} freezes the weights of a large model and learns small low-rank updates. It has few trainable parameters, and it is easy to store several versions for different conditions. PETALface~\cite{petalface} uses LoRA for face recognition: it has two LoRA modules, one for high-quality and one for low-quality images, and it mixes them with weights computed from an image quality score. The quality score comes from an image quality assessment (IQA) network. We use CNNIQA~\cite{cnniqa} through the \texttt{pyiqa} library~\cite{pyiqa}.
+
+\paragraph{Benchmarks.} For high-quality images, we use six verification sets: LFW~\cite{lfw}, CFP-FP, CPLFW, AgeDB-30, CALFW and CFP-FF. For mixed-quality images we use IJB-B~\cite{ijbb} and IJB-C~\cite{ijbc}. For low resolution we use TinyFace~\cite{tinyface}.
+
+\section{Methodology}
+\subsection{Model}
+The backbone is a Swin-B network pretrained with the ArcFace loss on WebFace4M. We keep its weights frozen. We add two LoRA modules of rank 8. For each image, the IQA network gives a quality score $q$. With a threshold $\tau$, the weight of the modules is computed as
+\begin{equation}
+  \alpha = 0.5 \pm |q - \tau|,
+\end{equation}
+so that images of different quality use the two modules in different amounts. In training, we used $\tau = 0.5$.
+
+\subsection{Training}
+We trained the model on the TinyFace training set in the aligned version provided by the authors (7753 images, 2568 identities). Images are $112\times112$ pixels and are resized to $120\times120$ at load time. We used a batch of 8 images with gradient accumulation of 8 steps (effective batch 64), mixed precision (fp16), AdamW optimizer with learning rate $5\cdot10^{-4}$ and weight decay 0.1, and 40 epochs with 2 warm-up epochs. All training code is the public code of the method. We only changed run settings so that training fits on one RTX 4070 Ti GPU.
+
+\subsection{Evaluation}
+\begin{itemize}
+  \item \textbf{HQ verification:} accuracy on six sets with 10-fold cross-validation (mean and standard deviation over folds).
+  \item \textbf{IJB-B / IJB-C:} true accept rate (TAR) at fixed false accept rates (FAR).
+  \item \textbf{TinyFace:} closed-set identification, Rank-1, Rank-5 and Rank-20.
+  \item \textbf{IQA threshold ablation:} we tested the trained model with three thresholds at test time: 0.5 (training value), 0.62, and 0.724 (computed from our data).
+  \item \textbf{Noise:} we added Gaussian noise ($\sigma = 10$ and $\sigma = 25$ on the 0--255 scale) to all images of the six HQ sets, with a fixed random seed.
+\end{itemize}
+We compared our model with the pretrained backbone without LoRA.
+
+\section{Results}
+\subsection{High-quality verification}
+Table~\ref{tab:hq} shows accuracy on clean images. The two models are very close. The mean difference is 0.36 points, which is smaller than the standard deviation over folds (about 1 point on the harder sets). This is expected: the method is designed for low resolution, and HQ sets check that the quality on clear images is not damaged.
+
+\begin{table}[h]
+\centering
+\caption{Verification accuracy (\%) on clean HQ sets.}
+\label{tab:hq}
+\begin{tabular}{lccccccc}
+\toprule
+Model & LFW & CFP-FP & CPLFW & AgeDB & CALFW & CFP-FF & Mean \\
+\midrule
+Pretrained (no LoRA) & 99.77 & 96.77 & 93.93 & 97.35 & 95.83 & 99.87 & 97.25 \\
+PETALface, $\tau=0.5$ & 99.62 & 96.31 & 93.20 & 96.77 & 95.67 & 99.77 & 96.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{IJB-B and IJB-C}
+On IJB-B, our model reaches TAR of 93.64\% at FAR $10^{-4}$, and on IJB-C it reaches 95.57\%. These values are close to the numbers reported by the authors (the difference is below about 0.4 points on the benchmarks we could compare). Figure~\ref{fig:ijb} shows the full curves. We did not finish the test of the pretrained model on these benchmarks, so we cannot show the gain over it.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{fig5_ijb.png}
+\caption{TAR at different FAR for our PETALface model on IJB-B and IJB-C.}
+\label{fig:ijb}
+\end{figure}
+
+\subsection{Effect of the IQA threshold}
+Figure~\ref{fig:thr} shows the three test-time thresholds. The mean accuracy is 96.89\% ($\tau=0.5$), 96.81\% ($\tau=0.62$) and 96.84\% ($\tau=0.724$). The difference is 0.08 points, which is much smaller than the spread between folds. We conclude that, at test time and on clean HQ data, the choice of the threshold does not matter much. AgeDB-30 is the only set with a visible change (96.77\% at 0.5 against 96.37\% at the other values). Note that this is a test-time ablation: the model was trained once with $\tau=0.5$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig1_threshold.png}
+\caption{Accuracy of PETALface with three IQA thresholds on clean HQ sets. The black line is the pretrained model.}
+\label{fig:thr}
+\end{figure}
+
+\subsection{Robustness to noise}
+Figure~\ref{fig:noise} shows the results with noise. With light noise ($\sigma=10$), both models lose little: on average 0.18 points for the pretrained model and 0.28 points for PETALface. With strong noise ($\sigma=25$), PETALface loses 1.52 points on average (mean accuracy 95.37\% against 96.89\% on clean images). The largest drops are on CPLFW (from 93.20\% to 90.98\%) and AgeDB-30 (from 96.77\% to 93.75\%), which contain large changes in pose and age. LFW and CFP-FF are almost saturated and change very little. We did not run the pretrained model with $\sigma=25$, so we cannot say yet whether PETALface is less or more stable than the pretrained model under strong noise.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig2_noise.png}
+\caption{Accuracy on each HQ set for clean images and with Gaussian noise. Each panel has its own vertical scale. The pretrained model was not tested with $\sigma=25$.}
+\label{fig:noise}
+\end{figure}
+
+\subsection{TinyFace}
+Figure~\ref{fig:tiny} shows TinyFace results. Our model reaches 40.3\% at Rank-1, the authors' released weights reach 40.1\% in our test setup, and the pretrained ArcFace and CosFace models reach 38.9\% and 38.2\%. So the ranking is as expected (adapted models are better than pretrained models), but the gap is small and all values are lower than expected from the original paper. We checked image alignment, file names, labels and color channels and found no error in our pipeline. The authors' own weights give the same result as our weights in our setup, which suggests that the difference comes from the test setup and not from our training.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig4_tinyface.png}
+\caption{TinyFace closed-set identification in our test setup.}
+\label{fig:tiny}
+\end{figure}
+
+\section{Limitations}
+\begin{itemize}
+  \item \textbf{TinyFace gap.} Our TinyFace results are lower than expected, and we did not find the reason.
+  \item \textbf{Missing benchmarks.} BRIAR and IJB-S need restricted data, so we could not test on them.
+  \item \textbf{Unfinished experiments.} The pretrained model on IJB-B and IJB-C, the version with LoRA only (without IQA), the CosFace-based version, and the pretrained model with $\sigma=25$ noise and with blur were not completed. Our computer had a hardware problem (sudden power-offs during GPU work), which stopped long runs.
+  \item \textbf{One training run.} We trained each model once. We did not measure the effect of the random seed.
+  \item \textbf{Synthetic noise.} Gaussian noise is simple. Real low-quality images have also blur, compression and other problems.
+  \item \textbf{Small differences.} Many differences between models are smaller than the standard deviation over folds, so we avoid strong claims about them.
+\end{itemize}
+
+\section{Directions for Further Research}
+\begin{enumerate}
+  \item \textbf{Finish the comparison.} Run the missing tests on a lab server: the pretrained and LoRA-only models on IJB-B and IJB-C, strong noise and blur for all models.
+  \item \textbf{Ablation studies with training.} Train versions with different thresholds, with a different quality score (for example BRISQUE instead of CNNIQA), and without IQA, and compare them on clean and noisy data.
+  \item \textbf{Noise during training.} Add noise and blur to training images so that the model learns to handle them.
+  \item \textbf{Other degradations.} Test blur, JPEG compression and their mixtures, and combine several types in one test.
+  \item \textbf{Find the TinyFace gap.} Test with the exact setup of the authors, if it becomes available.
+\end{enumerate}
+
+\section{Conclusion}
+We studied a parameter-efficient method for face recognition under image degradation. Training it with the public code gave results close to the published ones on IJB-B and IJB-C. On clean HQ images, it is about as accurate as the pretrained model, the IQA threshold has little effect at test time, and light noise is not a problem, while strong noise lowers accuracy by about 1.5 points on average. On TinyFace, the adapted models are better than the pretrained ones, but the absolute values are lower than expected. The work gives a working experimental base, and the next step is to add our own improvements and test them with ablation studies.
+
+\begin{thebibliography}{99}
+\bibitem{arcface} J.~Deng, J.~Guo, N.~Xue, S.~Zafeiriou. ArcFace: Additive angular margin loss for deep face recognition. \emph{CVPR}, 2019.
+\bibitem{cosface} H.~Wang et al. CosFace: Large margin cosine loss for deep face recognition. \emph{CVPR}, 2018.
+\bibitem{swin} Z.~Liu et al. Swin Transformer: Hierarchical vision transformer using shifted windows. \emph{ICCV}, 2021.
+\bibitem{lora} E.~J.~Hu et al. LoRA: Low-rank adaptation of large language models. \emph{ICLR}, 2022.
+\bibitem{petalface} K.~Narayan, N.~G.~Nair, J.~Xu, R.~Chellappa, V.~M.~Patel. PETALface: Parameter efficient transfer learning for low-resolution face recognition. \emph{WACV}, 2025.
+\bibitem{adaface} M.~Kim, A.~K.~Jain, X.~Liu. AdaFace: Quality adaptive margin for face recognition. \emph{CVPR}, 2022.
+\bibitem{tinyface} Z.~Cheng, X.~Zhu, S.~Gong. Low-resolution face recognition. \emph{ACCV}, 2018.
+\bibitem{cnniqa} L.~Kang, P.~Ye, Y.~Li, D.~Doermann. Convolutional neural networks for no-reference image quality assessment. \emph{CVPR}, 2014.
+\bibitem{pyiqa} C.~Chen, J.~Mo. IQA-PyTorch: PyTorch toolbox for image quality assessment. \url{https://github.com/chaofengc/IQA-PyTorch}.
+\bibitem{lfw} G.~B.~Huang, M.~Ramesh, T.~Berg, E.~Learned-Miller. Labeled Faces in the Wild: A database for studying face recognition in unconstrained environments. Tech. Rep. 07-49, UMass Amherst, 2007.
+\bibitem{ijbb} C.~Whitelam et al. IARPA Janus Benchmark-B face dataset. \emph{CVPR Workshops}, 2017.
+\bibitem{ijbc} B.~Maze et al. IARPA Janus Benchmark-C: Face dataset and protocol. \emph{ICB}, 2018.
+\end{thebibliography}
+
+\end{document}
